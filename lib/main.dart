@@ -25,8 +25,16 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           scrollBehavior: const _CleanScrollBehavior(),
-          title: 'Facebook',
+          // LABACT2 Enhancement 4: Set the app's display name to KlikTalk.
+          title: 'KlikTalk',
           theme: ThemeData(
+            // LABACT2 Enhancement 5: Apply the playful palette to Material widgets.
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColors.raspberryPlum,
+              secondary: AppColors.pacificCyan,
+              tertiary: AppColors.emerald,
+              surface: AppColors.white,
+            ),
             primaryColor: AppColors.facebookBlue,
             scaffoldBackgroundColor: AppColors.background,
             appBarTheme: const AppBarTheme(
