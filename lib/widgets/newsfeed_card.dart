@@ -142,15 +142,9 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
             // Post text.
             CustomText(text: widget.text),
             SizedBox(height: 10.h),
-            // Post image, shown only when the post has one.
-            // TODO (Enhancement 1): Use a widget for the area of images.
-            // The Image widget shows the image only when imageAsset
-            // is not null. See: Image class, widgets library, Dart API.
-            // If the image file is missing, a grey placeholder shows.
+            // LABACT2 Enhancement 1: Show an assigned image; _PostImage
+            // displays a placeholder if the asset cannot be loaded.
             if (widget.imageAsset != null)
-              // Loads the image through a dedicated widget.
-              // != null means the image path has been provided.
-              // The == operator means equal to, while != means not equal to.
               _PostImage(imageAsset: widget.imageAsset!),
             SizedBox(height: 10.h),
             // Likes, comments, and shares.
