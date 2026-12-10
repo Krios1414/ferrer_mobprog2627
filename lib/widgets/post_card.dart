@@ -3,6 +3,116 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
 
+ImageProvider<Object>? _imageProvider(String? source) {
+  final value = source?.trim();
+  if (value == null || value.isEmpty) {
+    return null;
+  }
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    return NetworkImage(value);
+  }
+  return AssetImage(value);
+}
+
+class PostCard extends StatelessWidget {
+  const PostCard({
+    super.key,
+    required this.userName,
+    required this.postContent,
+    required this.numOfLikes,
+    required this.date,
+    this.imageUrl,
+    this.profileImageUrl,
+  });
+
+  final String userName;
+  final String postContent;
+  final int numOfLikes;
+  final String date;
+  final String? imageUrl;
+  final String? profileImageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatarAsset = profileImageUrl?.startsWith('assets/') == true
+        ? profileImageUrl
+        : null;
+    final postImageAsset = imageUrl?.startsWith('assets/') == true
+        ? imageUrl
+        : null;
+
+    return Card(
+      margin: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
+      color: AppColors.white,
+      child: Padding(
+        padding: EdgeInsets.all(12.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 20.r,
+                  backgroundColor: AppColors.lightGrey,
+                  backgroundImage: avatarAsset == null
+                      ? (profileImageUrl == null
+                            ? null
+                            : NetworkImage(profileImageUrl!)
+                                  as ImageProvider<Object>)
+                      : AssetImage(avatarAsset),
+                  child: profileImageUrl == null
+                      ? const Icon(Icons.person, color: AppColors.grey)
+                      : null,
+                ),
+                SizedBox(width: 10.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomText(text: userName, fontWeight: FontWeight.bold),
+                    CustomText(text: date, fontSize: 13, color: AppColors.grey),
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 10.h),
+            CustomText(text: postContent),
+            if (postImageAsset != null) ...[
+              SizedBox(height: 10.h),
+              _PostImage(imageSource: postImageAsset),
+            ] else if (imageUrl != null) ...[
+              SizedBox(height: 10.h),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: Image.network(
+                  imageUrl!,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => const SizedBox(
+                    height: 150,
+                    child: Center(child: Icon(Icons.broken_image)),
+                  ),
+                ),
+              ),
+            ],
+            SizedBox(height: 10.h),
+            Row(
+              children: [
+                const Icon(
+                  Icons.thumb_up,
+                  color: AppColors.facebookBlue,
+                  size: 18,
+                ),
+                SizedBox(width: 4.w),
+                CustomText(text: '$numOfLikes'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // One post in the newsfeed: avatar, name, date, post text,
 // an optional image, and the like, comment, and share row.
 // Enhancement 1: the image area uses the Image widget.
@@ -109,15 +219,14 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 CircleAvatar(
                   radius: 20.r,
                   backgroundColor: AppColors.lightGrey,
-                  // Uses the profile asset when available.
-                  backgroundImage: widget.avatarAsset == null
-                      ? null
-                      : AssetImage(widget.avatarAsset!),
-                  // Keeps the person icon as a fallback.
-                  child: widget.avatarAsset == null
+                  // LABACT3 Enhancement 1: Supports asset, network, and empty
+                  // avatar values, with a person icon as the fallback.
+                  backgroundImage: _imageProvider(widget.avatarAsset),
+                  child:
+                      (widget.avatarAsset == null ||
+                          widget.avatarAsset!.trim().isEmpty)
                       ? const Icon(Icons.person, color: AppColors.grey)
                       : null,
-                  // The ? separates the condition from the true value, and : provides the false value.
                 ),
                 SizedBox(width: 10.w),
                 Column(
@@ -142,10 +251,11 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
             // Post text.
             CustomText(text: widget.text),
             SizedBox(height: 10.h),
-            // LABACT2 Enhancement 1: Show an assigned image; _PostImage
-            // displays a placeholder if the asset cannot be loaded.
-            if (widget.imageAsset != null)
-              _PostImage(imageAsset: widget.imageAsset!),
+            // LABACT3 Enhancement 1: Reuses one image renderer for asset
+            // and network sources, while missing or failed images fallback.
+            if (widget.imageAsset != null &&
+                widget.imageAsset!.trim().isNotEmpty)
+              _PostImage(imageSource: widget.imageAsset!),
             SizedBox(height: 10.h),
             // Likes, comments, and shares.
             Row(
@@ -279,30 +389,41 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
 
 // Displays a post image or a placeholder when loading fails.
 class _PostImage extends StatelessWidget {
-  const _PostImage({required this.imageAsset});
+  const _PostImage({required this.imageSource});
 
-  final String imageAsset;
+  final String imageSource;
 
   @override
   Widget build(BuildContext context) {
-    // Rounds the image area corners.
     return ClipRRect(
       borderRadius: BorderRadius.circular(8.r),
-      child: Image.asset(
-        imageAsset,
-        width: double.infinity,
-        fit: BoxFit.contain,
-        // Builds a fallback for a missing or invalid image.
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: double.infinity,
-            height: 200.h,
-            color: AppColors.lightGrey,
-            alignment: Alignment.center,
-            child: const CustomText(text: 'Post image', color: AppColors.grey),
-          );
-        },
-      ),
+      child: imageSource.startsWith('http')
+          ? Image.network(
+              imageSource,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              errorBuilder: _postImageFallback,
+            )
+          : Image.asset(
+              imageSource,
+              width: double.infinity,
+              fit: BoxFit.contain,
+              errorBuilder: _postImageFallback,
+            ),
+    );
+  }
+
+  Widget _postImageFallback(
+    BuildContext context,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    return Container(
+      width: double.infinity,
+      height: 200.h,
+      color: AppColors.lightGrey,
+      alignment: Alignment.center,
+      child: const CustomText(text: 'Post image', color: AppColors.grey),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'constants.dart';
 import 'screens/home_screen.dart';
 import 'screens/newsfeed_screen.dart';
+import 'screens/profile_screen.dart';
 
 // App entry.
 // TODO: In pubspec.yaml, replace 'surname' with your own surname
@@ -46,6 +47,7 @@ class MyApp extends StatelessWidget {
           routes: {
             '/home': (context) => const HomeScreen(),
             '/newsfeed': (context) => const NewsFeedScreen(),
+            '/profile': (context) => const ProfileScreen(),
           },
         );
       },
