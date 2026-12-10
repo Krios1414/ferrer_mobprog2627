@@ -16,5 +16,5 @@ class AppColors {
   static const Color black = Color(0xFF1E1720);
   static const Color grey = Color(0xFF51424F);
   static const Color lightGrey = bananaCream;
-  static const Color background = sandyBrown;
+  static const Color background = Color.fromARGB(255, 255, 211, 166);
 }

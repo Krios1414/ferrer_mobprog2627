@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 // The newsfeed: a list of ten posts.
 // TODO: Post 1 is YOUR post. Replace 'Your Name' with your own name
@@ -39,6 +39,8 @@ class NewsFeedScreen extends StatefulWidget {
 class _NewsFeedScreenState extends State<NewsFeedScreen> {
   // The list builder below displays these posts in a scrollable feed.
   final List<Post> _posts = [
+    // LABACT3 Enhancement 1: Profile name customized and image sources
+    // accept asset paths or network URLs, with empty values as fallbacks.
     Post(
       authorName: 'Bernadette Ferrer',
       date: 'October 11',

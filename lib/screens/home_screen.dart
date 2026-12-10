@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'newsfeed_screen.dart';
 import 'notification_screen.dart';
+import 'profile_screen.dart';
 
 
 
@@ -21,7 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const List<String> _appBarTitles = [
     'KlikTalk',
     'Notifications',
-    'Profile',
+    'Bernadette Ferrer',
     'Messaging',
   ];
 
@@ -29,10 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const List<Widget> _pages = <Widget>[
     NewsFeedScreen(),
     NotificationScreen(),
-    _PlaceholderTab(
-      icon: Icons.person_outline,
-      message: 'Your profile will appear here',
-    ),
+    ProfileScreen(),
     _PlaceholderTab(
       icon: Icons.message_outlined,
       message: 'Your messages will appear here',

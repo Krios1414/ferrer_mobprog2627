@@ -1,4 +1,4 @@
-import '../widgets/notification.dart' as notif;
+import '../widgets/custom_info.dart' as notif;
 import 'package:flutter/material.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -14,11 +14,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
       name: 'Chika Machine',
       post: 'Weekend photos',
       description: 'Liked your post',
+      imageUrl: 'assets/images/pfp3.jpg',
     ),
     _NotificationItem(
       name: 'Meryenda First',
       post: 'Coffee time',
       description: 'Commented: Looks great!',
+      imageUrl: 'https://picsum.photos/id/64/200/200',
     ),
     _NotificationItem(
       name: 'Wifi Hunter',
@@ -126,6 +128,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               name: notification.name,
               post: notification.post,
               description: notification.description,
+              imageUrl: notification.imageUrl,
             ),
             const Divider(height: 1),
           ],
@@ -140,9 +143,11 @@ class _NotificationItem {
     required this.name,
     required this.post,
     required this.description,
+    this.imageUrl,
   });
 
   final String name;
   final String post;
   final String description;
+  final String? imageUrl;
 }
